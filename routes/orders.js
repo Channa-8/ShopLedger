@@ -5,17 +5,24 @@ var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
+var dates = require('../lib/dates');
 
 var router = express.Router();
 
 router.get('/orders', function (req, res) {
-  var db = store.read();
   var filters = {
     status: req.query.status || 'all',
     search: req.query.search || '',
     from: req.query.from || '',
     to: req.query.to || ''
   };
+  if (filters.from && !dates.toDateKey(filters.from)) {
+    return res.status(400).json({ error: 'Invalid from date' });
+  }
+  if (filters.to && !dates.toDateKey(filters.to)) {
+    return res.status(400).json({ error: 'Invalid to date' });
+  }
+  var db = store.read();
   res.json(orders.list(db, filters));
 });
 
